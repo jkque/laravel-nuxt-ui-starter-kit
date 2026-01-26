@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { confirm, enable } from '@/routes/two-factor'
-  import { Form } from '@inertiajs/vue3'
+  import { Form, router } from '@inertiajs/vue3'
   import { Loader2 } from 'lucide-vue-next'
 
   const props = defineProps<{
@@ -64,9 +64,11 @@
     code.value = []
   }
 
-  async function handleUpdateOpen() {
+  function handleUpdateOpen() {
     if (!qrCodeSvg.value) {
-      await fetchSetupData()
+      router.post(enable(), {}, {
+        onSuccess: async () => await fetchSetupData()
+      })
     }
   }
 </script>
@@ -80,9 +82,7 @@
   >
     <UButton v-if="hasSetupData" icon="i-lucide-shield-check"> Continue Setup </UButton>
 
-    <Form v-else v-bind="enable.form()" #default="{ processing }">
-      <UButton type="submit" :disabled="processing" icon="i-lucide-shield-check"> Enable 2FA </UButton>
-    </Form>
+    <UButton v-else type="submit" icon="i-lucide-shield-check"> Enable 2FA </UButton>
 
     <template #title>
       <div class="mt-4 flex flex-col items-center justify-center gap-2 text-center sm:text-left">
